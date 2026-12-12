@@ -1,5 +1,6 @@
 package es.rgmf.riegalgoandroid.data
 
+import es.rgmf.riegalgoandroid.model.AlbumsResponse
 import es.rgmf.riegalgoandroid.model.MediaResponse
 import es.rgmf.riegalgoandroid.model.Token
 import es.rgmf.riegalgoandroid.model.UserResponse
@@ -12,6 +13,7 @@ interface ApiRepository {
     suspend fun login(username: String, password: String): Token
     suspend fun getUser(): UserResponse
     suspend fun getEphemeris(skip: Int, limit: Int): MediaResponse
+    suspend fun getAlbums(): AlbumsResponse
 }
 
 /**
@@ -23,4 +25,5 @@ class NetworkApiRepository(
     override suspend fun login(username: String, password: String): Token = apiService.login(username, password)
     override suspend fun getUser(): UserResponse = apiService.getUser()
     override suspend fun getEphemeris(skip: Int, limit: Int): MediaResponse = apiService.getEphemeris(skip, limit)
+    override suspend fun getAlbums(): AlbumsResponse = apiService.getAlbums()
 }

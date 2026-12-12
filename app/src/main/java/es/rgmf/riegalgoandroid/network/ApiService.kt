@@ -1,5 +1,6 @@
 package es.rgmf.riegalgoandroid.network
 
+import es.rgmf.riegalgoandroid.model.AlbumsResponse
 import es.rgmf.riegalgoandroid.model.MediaResponse
 import es.rgmf.riegalgoandroid.model.Token
 import es.rgmf.riegalgoandroid.model.UserResponse
@@ -25,4 +26,7 @@ interface ApiService {
         @Query("skip") skip: Int,
         @Query("limit") limit: Int
     ): MediaResponse
+
+    @GET("albums/")
+    suspend fun getAlbums(): AlbumsResponse
 }

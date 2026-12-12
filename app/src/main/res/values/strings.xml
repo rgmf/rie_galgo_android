@@ -2,6 +2,7 @@
     <string name="app_name">RIE Galgo</string>
 
     <string name="user_title">User</string>
+    <string name="albums_title">Albums</string>
 
     <string name="error_no_medias_or_not_valid_selected_media">
         There are no medias to show or the media selected is not in the list of medias
@@ -10,6 +11,8 @@
     <string name="error_authentication">Authentication error. Please, log in</string>
     <string name="error_unexpected_ephemeris">Unexpected error in ephemeris</string>
     <string name="error_network_ephemeris">Network error in ephemeris</string>
+    <string name="error_unexpected_albums">Unexpected error in albums</string>
+    <string name="error_network_albums">Network error in albums</string>
 
     <string name="loading">Loading</string>
     <string name="loading_failed">Failed to load</string>
@@ -22,6 +25,7 @@
     <string name="login_action">Login</string>
     <string name="back_button">Back</string>
     <string name="home_button">Home</string>
+    <string name="albums_button">Albums</string>
     <string name="play_video">Play video</string>
     <string name="user">User</string>
     <string name="email">E-Mail</string>

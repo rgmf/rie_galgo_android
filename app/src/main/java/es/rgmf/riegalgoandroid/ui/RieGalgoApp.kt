@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,6 +24,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import es.rgmf.riegalgoandroid.R
+import es.rgmf.riegalgoandroid.ui.albums.AlbumsScreen
 import es.rgmf.riegalgoandroid.ui.ephemeris.EphemerisScreen
 import es.rgmf.riegalgoandroid.ui.user.UserScreen
 
@@ -50,6 +52,7 @@ fun RieGalgoApp(navController: NavHostController = rememberNavController()) {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(route = RieGalgoScreens.Start.name) { EphemerisScreen() }
+            composable(route = RieGalgoScreens.Albums.name) { AlbumsScreen() }
             composable(route = RieGalgoScreens.User.name) { UserScreen() }
         }
     }
@@ -60,6 +63,10 @@ private fun handleMenuItemClicked(action: RieGalgoMenuActions, navController: Na
         RieGalgoMenuActions.Home -> {
             navController.popBackStack()
             navController.navigate(RieGalgoScreens.Start.name)
+        }
+        RieGalgoMenuActions.Albums -> {
+            navController.popBackStack()
+            navController.navigate(RieGalgoScreens.Albums.name)
         }
         RieGalgoMenuActions.UserAccount -> {
             navController.popBackStack()
@@ -98,6 +105,12 @@ fun RieGalgoTopBar(
                 Icon(
                     imageVector = Icons.Default.Home,
                     contentDescription = stringResource(id = R.string.home_button)
+                )
+            }
+            IconButton(onClick = { menuItemClicked(RieGalgoMenuActions.Albums) }) {
+                Icon(
+                    imageVector = Icons.Default.List,
+                    contentDescription = stringResource(id = R.string.albums_button)
                 )
             }
             IconButton(onClick = { menuItemClicked(RieGalgoMenuActions.UserAccount) }) {
