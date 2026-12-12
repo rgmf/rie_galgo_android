@@ -19,11 +19,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import es.rgmf.riegalgoandroid.R
+import es.rgmf.riegalgoandroid.ui.albums.AlbumDetailScreen
 import es.rgmf.riegalgoandroid.ui.albums.AlbumsScreen
 import es.rgmf.riegalgoandroid.ui.ephemeris.EphemerisScreen
 import es.rgmf.riegalgoandroid.ui.user.UserScreen
@@ -31,9 +34,11 @@ import es.rgmf.riegalgoandroid.ui.user.UserScreen
 @Composable
 fun RieGalgoApp(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentScreen = RieGalgoScreens.valueOf(
-        backStackEntry?.destination?.route ?: RieGalgoScreens.Start.name
-    )
+    val routeName = backStackEntry?.destination?.route
+        ?.substringBefore("/")
+        ?: RieGalgoScreens.Start.name
+    val currentScreen = RieGalgoScreens.entries.firstOrNull { it.name == routeName }
+        ?: RieGalgoScreens.Start
 
     Scaffold(
         topBar = {
@@ -52,7 +57,20 @@ fun RieGalgoApp(navController: NavHostController = rememberNavController()) {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(route = RieGalgoScreens.Start.name) { EphemerisScreen() }
-            composable(route = RieGalgoScreens.Albums.name) { AlbumsScreen() }
+            composable(route = RieGalgoScreens.Albums.name) {
+                AlbumsScreen(onAlbumClicked = { id ->
+                    navController.navigate("${RieGalgoScreens.AlbumDetail.name}/${id}")
+                })
+            }
+            composable(
+                route = "${RieGalgoScreens.AlbumDetail.name}/{albumId}",
+                arguments = listOf(navArgument("albumId") { type = NavType.IntType })
+            ) { backStackEntry ->
+                val albumId = backStackEntry.arguments?.getInt("albumId") ?: -1
+                if (albumId != -1) {
+                    AlbumDetailScreen(albumId = albumId)
+                }
+            }
             composable(route = RieGalgoScreens.User.name) { UserScreen() }
         }
     }

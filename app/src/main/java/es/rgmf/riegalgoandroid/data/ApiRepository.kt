@@ -14,6 +14,7 @@ interface ApiRepository {
     suspend fun getUser(): UserResponse
     suspend fun getEphemeris(skip: Int, limit: Int): MediaResponse
     suspend fun getAlbums(): AlbumsResponse
+    suspend fun getAlbumDetail(id: Int, skip: Int, limit: Int): MediaResponse
 }
 
 /**
@@ -26,4 +27,5 @@ class NetworkApiRepository(
     override suspend fun getUser(): UserResponse = apiService.getUser()
     override suspend fun getEphemeris(skip: Int, limit: Int): MediaResponse = apiService.getEphemeris(skip, limit)
     override suspend fun getAlbums(): AlbumsResponse = apiService.getAlbums()
+    override suspend fun getAlbumDetail(id: Int, skip: Int, limit: Int) = apiService.getAlbumDetail(id, skip, limit)
 }

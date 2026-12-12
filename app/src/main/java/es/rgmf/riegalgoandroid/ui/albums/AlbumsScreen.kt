@@ -44,7 +44,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
-fun AlbumsScreen(modifier: Modifier = Modifier) {
+fun AlbumsScreen(
+    onAlbumClicked: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val albumsViewModel: AlbumsViewModel = viewModel(factory = AlbumsViewModel.Factory)
     val uiState by albumsViewModel.uiState.collectAsState()
 
@@ -67,7 +70,7 @@ fun AlbumsScreen(modifier: Modifier = Modifier) {
                 AlbumsGridScreen(
                     albums = uiState.albums,
                     modifier = modifier.weight(1f),
-                    onClick = { album ->  }
+                    onClick = { album -> onAlbumClicked(album.id) }
                 )
 
                 if (uiState.isLoading) {

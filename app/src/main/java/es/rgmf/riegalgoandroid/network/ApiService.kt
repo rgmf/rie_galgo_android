@@ -8,6 +8,7 @@ import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface ApiService {
@@ -29,4 +30,11 @@ interface ApiService {
 
     @GET("albums/")
     suspend fun getAlbums(): AlbumsResponse
+
+    @GET("albums/{id}/medias/")
+    suspend fun getAlbumDetail(
+        @Path("id") id: Int,
+        @Query("skip") skip: Int,
+        @Query("limit") limit: Int
+    ): MediaResponse
 }
