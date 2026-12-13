@@ -1,9 +1,14 @@
 package es.rgmf.riegalgoandroid.ui
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,6 +21,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
@@ -40,13 +48,41 @@ fun RieGalgoApp(navController: NavHostController = rememberNavController()) {
     val currentScreen = RieGalgoScreens.entries.firstOrNull { it.name == routeName }
         ?: RieGalgoScreens.Start
 
+    val currentAlbumId = remember(backStackEntry) {
+        if (currentScreen == RieGalgoScreens.AlbumDetail) {
+            backStackEntry?.arguments?.getInt("albumId")?.takeIf { it != -1 }
+        } else {
+            null
+        }
+    }
+
+    var onUploadUrisSelected by remember { mutableStateOf<((List<Uri>) -> Unit)?>(null) }
+
+    val pickMediaLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia()
+    ) { uris: List<Uri> ->
+        if (uris.isNotEmpty()) {
+            onUploadUrisSelected?.invoke(uris)
+        }
+    }
+
     Scaffold(
         topBar = {
             RieGalgoTopBar(
                 currentScreen = currentScreen,
                 canNavigateBack = navController.previousBackStackEntry != null,
                 navigateUp = { navController.navigateUp() },
-                menuItemClicked = { handleMenuItemClicked(it, navController) }
+                menuItemClicked = { action ->
+                    handleMenuItemClicked(
+                        action = action,
+                        navController = navController,
+                        canUploadToAlbum = currentAlbumId != null,
+                        onLaunchMediaPicker = {
+                            pickMediaLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
+                            )
+                        })
+                }
             )
         }
     ) { innerPadding ->
@@ -68,7 +104,12 @@ fun RieGalgoApp(navController: NavHostController = rememberNavController()) {
             ) { backStackEntry ->
                 val albumId = backStackEntry.arguments?.getInt("albumId") ?: -1
                 if (albumId != -1) {
-                    AlbumDetailScreen(albumId = albumId)
+                    AlbumDetailScreen(
+                        albumId = albumId,
+                        onRegisterUploadCallback = { callback ->
+                            onUploadUrisSelected = callback
+                        }
+                    )
                 }
             }
             composable(route = RieGalgoScreens.User.name) { UserScreen() }
@@ -76,7 +117,12 @@ fun RieGalgoApp(navController: NavHostController = rememberNavController()) {
     }
 }
 
-private fun handleMenuItemClicked(action: RieGalgoMenuActions, navController: NavHostController) {
+private fun handleMenuItemClicked(
+    action: RieGalgoMenuActions,
+    navController: NavHostController,
+    canUploadToAlbum: Boolean,
+    onLaunchMediaPicker: () -> Unit
+) {
     when (action) {
         RieGalgoMenuActions.Home -> {
             navController.popBackStack()
@@ -85,6 +131,11 @@ private fun handleMenuItemClicked(action: RieGalgoMenuActions, navController: Na
         RieGalgoMenuActions.Albums -> {
             navController.popBackStack()
             navController.navigate(RieGalgoScreens.Albums.name)
+        }
+        RieGalgoMenuActions.UploadMediasToAlbum -> {
+            if (canUploadToAlbum) {
+                onLaunchMediaPicker()
+            }
         }
         RieGalgoMenuActions.UserAccount -> {
             navController.popBackStack()
@@ -119,23 +170,32 @@ fun RieGalgoTopBar(
             }
         },
         actions = {
-            IconButton(onClick = { menuItemClicked(RieGalgoMenuActions.Home) }) {
-                Icon(
-                    imageVector = Icons.Default.Home,
-                    contentDescription = stringResource(id = R.string.home_button)
-                )
-            }
-            IconButton(onClick = { menuItemClicked(RieGalgoMenuActions.Albums) }) {
-                Icon(
-                    imageVector = Icons.Default.List,
-                    contentDescription = stringResource(id = R.string.albums_button)
-                )
-            }
-            IconButton(onClick = { menuItemClicked(RieGalgoMenuActions.UserAccount) }) {
-                Icon(
-                    imageVector = Icons.Default.AccountCircle,
-                    contentDescription = stringResource(id = R.string.user)
-                )
+            if (currentScreen == RieGalgoScreens.AlbumDetail) {
+                IconButton(onClick = { menuItemClicked(RieGalgoMenuActions.UploadMediasToAlbum) }) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = stringResource(id = R.string.album_add_media)
+                    )
+                }
+            } else {
+                IconButton(onClick = { menuItemClicked(RieGalgoMenuActions.Home) }) {
+                    Icon(
+                        imageVector = Icons.Default.Home,
+                        contentDescription = stringResource(id = R.string.home_button)
+                    )
+                }
+                IconButton(onClick = { menuItemClicked(RieGalgoMenuActions.Albums) }) {
+                    Icon(
+                        imageVector = Icons.Default.List,
+                        contentDescription = stringResource(id = R.string.albums_button)
+                    )
+                }
+                IconButton(onClick = { menuItemClicked(RieGalgoMenuActions.UserAccount) }) {
+                    Icon(
+                        imageVector = Icons.Default.AccountCircle,
+                        contentDescription = stringResource(id = R.string.user)
+                    )
+                }
             }
         }
     )

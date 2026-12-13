@@ -29,6 +29,7 @@
     <string name="back_button">Back</string>
     <string name="home_button">Home</string>
     <string name="albums_button">Albums</string>
+    <string name="album_add_media">Add Media to Album</string>
     <string name="play_video">Play video</string>
     <string name="user">User</string>
     <string name="email">E-Mail</string>

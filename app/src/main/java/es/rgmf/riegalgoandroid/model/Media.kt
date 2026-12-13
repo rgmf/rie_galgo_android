@@ -98,3 +98,16 @@ data class Album(
 @Serializable
 data class AlbumsResponse(val data: List<Album>)
 
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class MediaUpload(
+    val filename: String,
+    @SerialName(value = "upload_error") val uploadError: Boolean,
+    val message: String,
+    val media: Media? = null
+)
+
+@SuppressLint("UnsafeOptInUsageError")
+@Serializable
+data class MediaUploadResponse(val data: MediaUpload)
+
